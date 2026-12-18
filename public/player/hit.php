@@ -1,6 +1,7 @@
 <?php
 // Logs a stream change made in place (no page load): POST stream=<key>.
 // Play beacon when audio really starts: POST event=play, stream=<key>, source=<source key>.
+// Page script ran (confirms the page view): POST event=js, stream=<key>.
 // Copyright (C) BlueWave Projects and Services 2017-2026
 define('RCP', 1);
 require __DIR__ . '/lib/common.php';
@@ -15,6 +16,8 @@ $source = isset($_POST['source']) && is_string($_POST['source']) ? $_POST['sourc
 if (isset(RCP_STREAMS[$key])) {
     if ($event === 'play') {
         rcp_log_play($key, $source);
+    } elseif ($event === 'js') {
+        rcp_log_view_confirmed($key);
     } else {
         rcp_log_visit($key, 'switch');
     }

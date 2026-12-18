@@ -22,7 +22,7 @@ if ($host === 'www.' . RCP_HOST || ($host === RCP_HOST && !$https)) {
 $northTest = $stream === 'north' && isset($_GET['north']) && is_string($_GET['north']) && $_GET['north'] === 'test';
 
 if (!$northTest) {
-    rcp_log_visit($stream);
+    rcp_log_view($stream);
 }
 
 $version = rcp_version();

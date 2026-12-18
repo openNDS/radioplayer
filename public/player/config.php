@@ -95,3 +95,6 @@ const RCP_PROBE_BYTES    = 65536;
 const RCP_LOG_KEEP_MONTHS = 3;
 // A listening session ends after this many quiet seconds (see rcp_log_play).
 const RCP_LISTEN_GAP = 1800;
+// A page view not confirmed by the page's script within this many seconds
+// is moved to the bots log as "view, nojs".
+const RCP_VIEW_CONFIRM = 600;

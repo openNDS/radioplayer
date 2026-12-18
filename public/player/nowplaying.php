@@ -13,6 +13,8 @@ if (!isset(RCP_SOURCES[$key])) {
     rcp_json(['error' => 'unknown stream'], 400);
     exit;
 }
+// Any request can move page views that were never confirmed to the bots log.
+rcp_views_sweep();
 $page = isset($_GET['page']) && is_string($_GET['page']) ? $_GET['page'] : '';
 if ($page !== '' && ($_GET['on'] ?? '') === '1' && isset(RCP_STREAMS[$page])) {
     rcp_log_play($page, $key);
