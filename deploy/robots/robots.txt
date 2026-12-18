@@ -1,0 +1,12 @@
+# robots.txt for the site hosting the player (the working example is onboard-wifi.net).
+# Only for that site's document root; other sites on the same server keep their own robots.txt.
+User-agent: *
+Allow: /player/
+Disallow: /player/nowplaying.php
+Disallow: /player/north-probe.php
+Disallow: /player/stream-check.php
+Disallow: /player/hit.php
+Disallow: /player/lib/
+Disallow: /player/*north=test
+Disallow: /stream_proxy.php
+Disallow: /rcgettrack.php
