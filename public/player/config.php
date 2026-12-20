@@ -13,7 +13,7 @@
 // The player's version: the ONE place it is set. 2.0.0beta on v2 now;
 // 2.0.0 at release; 2.0.1beta on the 2.0.1beta branch. deploy.sh adds the
 // commit hash (player/VERSION), so the footer reads e.g. "2.0.0beta (3efbefa)".
-const RCP_RELEASE = '2.0.2beta';
+const RCP_RELEASE = '2.0.2';
 
 if (!defined('RCP')) { http_response_code(403); exit; }
 
