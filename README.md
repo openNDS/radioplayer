@@ -74,6 +74,7 @@ All settings are in `public/player/config.php`:
 | cache times | how long now-playing, probe and stream-check results are cached |
 | `RCP_LOG_KEEP_MONTHS` | how many months of logs are kept (3) |
 | `RCP_LISTEN_GAP` | quiet time after which a listening session ends (1800 s) |
+| `RCP_VIEW_CONFIRM` | time allowed for the page script to confirm a page view (600 s) |
 
 The deployment helper reads the server details from environment variables, so no host details need to be stored in the repository:
 
@@ -87,15 +88,18 @@ The deployment helper reads the server details from environment variables, so no
 
 The player keeps monthly log files in the data folder outside the web root: `visits-YYYY-MM.log` for browsers and `bots-YYYY-MM.log` for automated clients. Files are append-only, and files older than `RCP_LOG_KEEP_MONTHS` months are removed when a new month starts. Each line is comma-space separated:
 
-    date, user agent, IP, stream, view           page load of /player/
+    date, user agent, IP, stream, view           page view by a browser whose scripts ran
     date, user agent, IP, stream, switch         stream changed on the page
     date, user agent, IP, stream, play, feed     audio really playing
+    date, user agent, IP, stream, view, nojs     (bots log) page view whose scripts never ran
 
 - The first four fields have been the same since the first version, so older log readers keep working. Lines written before version 2.0.1 have only those four.
 - `feed` is what the listener actually hears: the chosen stream, or, for a stream that is silent at times, that stream live or its fallback.
-- **Page views** are written when the page is loaded.
-- **Declared bots**, link previewers and non-browser clients are written to the bots log, so nothing is dropped but the visitor log is not swamped.
+- **Page views** from a browser are held briefly until the page's script confirms that it ran. The confirmed view is then written with the time of the page load. A view that is not confirmed within `RCP_VIEW_CONFIRM` seconds (for example a crawler or scanner using a browser name, or a browser with JavaScript off) is moved to the bots log as `view, nojs`. This is done by later requests, so the move can happen a little after the time limit.
+- **HEAD requests** never run the page, so they are written to the bots log as `view`.
+- **Declared bots**, link previewers and non-browser clients are written to the bots log straight away, so nothing is dropped but the visitor log is not swamped.
 - **Plays**: a `play` line is written once per listening session, from a beacon when audio starts and from the once-a-minute now-playing poll while audio plays. A restored tab or a changed address is counted, and a change of feed shows up, but continuous listening adds nothing until it has been quiet for `RCP_LISTEN_GAP` seconds.
+- A tab restored from the browser's cache confirms itself again and is logged as a view.
 - No cookies are used. The logs contain IP addresses and user agents; the site operator is responsible for handling them in line with applicable privacy law and for saying so in a privacy notice.
 
 ## Deployment
@@ -112,7 +116,7 @@ Other steps, each a dry run without `--go`:
     ./deploy.sh --redirect-old [--go]    # 301 old player page addresses to /player/
     ./deploy.sh --rollback [STAMP] [--go]  # restore files from a backup
 
-`deploy.sh` writes the commit hash to `player/VERSION`, and the footer shows the version and hash, for example `2.0.1 (abc1234)`.
+`deploy.sh` writes the commit hash to `player/VERSION`, and the footer shows the version and hash, for example `2.0.2beta (abc1234)`.
 
 ### robots.txt
 

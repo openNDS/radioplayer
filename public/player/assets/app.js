@@ -10,6 +10,22 @@
     var R = window.RCP;
     if (!R) return;
     var CFG = R.cfg;
+
+    // Tell the server the page's scripts ran, so the page view counts as a
+    // browser visit (views never confirmed go to the bots log). Once per
+    // page, including a tab restored from the browser's cache.
+    function confirmView() {
+        if (CFG.northTest || !CFG.hitUrl) return;   // the test page is never logged
+        try {
+            var fd = new FormData();
+            fd.append('event', 'js');
+            fd.append('stream', CFG.stream);
+            if (navigator.sendBeacon) navigator.sendBeacon(CFG.hitUrl, fd);
+            else fetch(CFG.hitUrl, { method: 'POST', body: fd, keepalive: true });
+        } catch (e) { /* logging must never break playback */ }
+    }
+    confirmView();
+    window.addEventListener('pageshow', function (e) { if (e.persisted) confirmView(); });
     var audio = R.audio;
     var log = R.log;
 
